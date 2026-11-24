@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информатика • 11 класс • Домашнее задание: BFS на Python</title>
+    <!-- Подключение шрифтов Inter и JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавная прокрутка и настройка выделения */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Стилизация полей ввода внутри блока кода */
+        .code-input {
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            transition: all 0.2s ease;
+        }
+        .code-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+        }
+        /* Анимация появления итоговой карточки */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-result {
+            animation: fadeSlideUp 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- Основной контейнер страницы -->
+    <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+
+        <!-- ШАПКА ДОМАШНЕГО ЗАДАНИЯ -->
+        <header class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    Информатика • 11 класс • Домашнее задание
+                </span>
+                <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                    Максимум: 12 баллов → Оценка ФО (10 баллов)
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Алгоритм поиска в ширину (BFS) на Python
+            </h1>
+            <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Выполните три практических задания на представление ориентированного графа в виде словаря Python, ручную трассировку очереди и понимание работы алгоритма. После завершения нажмите кнопку проверки внизу страницы.
+            </p>
+        </header>
+
+        <!-- БЛОК ИДЕНТИФИКАЦИИ УЧЕНИКА -->
+        <section id="studentCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm transition-colors">
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-sm font-bold">👤</span>
+                Данные ученика <span class="text-red-500 text-sm font-normal">*обязательно</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="studentName" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                        Фамилия и Имя
+                    </label>
+                    <input type="text" id="studentName" autocomplete="name" placeholder="Например: Алимов Амир"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                </div>
+                <div>
+                    <label for="studentClass" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                        Класс
+                    </label>
+                    <select id="studentClass"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                        <option value="" disabled selected>Выберите класс</option>
+                        <option value="11А">11А</option>
+                        <option value="11Б">11Б</option>
+                     </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАДАНИЕ 1: СЛОВАРЬ СМЕЖНОСТИ PYTHON -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span>
+                    Составление словаря смежности Python
+                </h2>
+                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    4 балла (по 1 за вершину)
+                </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mb-5">
+                Рассмотрите схему ориентированного графа из 4 вершин (<strong class="text-slate-900 dark:text-white">A, B, C, D</strong>) и запишите списки смежных вершин в словарь <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-sm text-blue-600 dark:text-blue-400">graph</code>.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- SVG-схема ориентированного графа -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4">
+                    <svg viewBox="0 0 360 270" class="w-full max-w-[320px] h-auto select-none" aria-label="Ориентированный граф из 4 вершин A, B, C, D">
+                        <defs>
+                            <!-- Маркер стрелки для ориентированных дуг -->
+                            <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto" markerUnits="strokeWidth">
+                                <path d="M0,0 L0,7 L9,3.5 z" class="fill-slate-600 dark:fill-slate-300" />
+                            </marker>
+                        </defs>
+
+                        <!-- Дуга A -> B -->
+                        <line x1="160" y1="58" x2="102" y2="116" class="stroke-slate-600 dark:stroke-slate-300" stroke-width="2.5" marker-end="url(#arrowHead)" />
+                        <!-- Подпись дуги A -> B -->
+                        <rect x="74" y="68" width="46" height="20" rx="6" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-600" stroke-width="1" />
+                        <text x="97" y="82" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-[11px] font-semibold">A → B</text>
+
+                        <!-- Дуга A -> C -->
+                        <line x1="200" y1="58" x2="258" y2="116" class="stroke-slate-600 dark:stroke-slate-300" stroke-width="2.5" marker-end="url(#arrowHead)" />
+                        <!-- Подпись дуги A -> C -->
+                        <rect x="240" y="68" width="46" height="20" rx="6" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-600" stroke-width="1" />
+                        <text x="263" y="82" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-[11px] font-semibold">A → C</text>
+
+                        <!-- Дуга B -> D -->
+                        <line x1="100" y1="154" x2="158" y2="212" class="stroke-slate-600 dark:stroke-slate-300" stroke-width="2.5" marker-end="url(#arrowHead)" />
+                        <!-- Подпись дуги B -> D -->
+                        <rect x="74" y="182" width="46" height="20" rx="6" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-600" stroke-width="1" />
+                        <text x="97" y="196" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-[11px] font-semibold">B → D</text>
+
+                        <!-- Дуга C -> D -->
+                        <line x1="260" y1="154" x2="202" y2="212" class="stroke-slate-600 dark:stroke-slate-300" stroke-width="2.5" marker-end="url(#arrowHead)" />
+                        <!-- Подпись дуги C -> D -->
+                        <rect x="240" y="182" width="46" height="20" rx="6" class="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-600" stroke-width="1" />
+                        <text x="263" y="196" text-anchor="middle" class="fill-slate-700 dark:fill-slate-200 font-mono text-[11px] font-semibold">C → D</text>
+
+                        <!-- Вершина A -->
+                        <circle cx="180" cy="38" r="24" class="fill-blue-600 stroke-blue-800 dark:stroke-blue-400" stroke-width="2.5" />
+                        <text x="180" y="45" text-anchor="middle" fill="#ffffff" class="font-sans text-lg font-bold">A</text>
+
+                        <!-- Вершина B -->
+                        <circle cx="80" cy="135" r="24" class="fill-blue-600 stroke-blue-800 dark:stroke-blue-400" stroke-width="2.5" />
+                        <text x="80" y="142" text-anchor="middle" fill="#ffffff" class="font-sans text-lg font-bold">B</text>
+
+                        <!-- Вершина C -->
+                        <circle cx="280" cy="135" r="24" class="fill-blue-600 stroke-blue-800 dark:stroke-blue-400" stroke-width="2.5" />
+                        <text x="280" y="142" text-anchor="middle" fill="#ffffff" class="font-sans text-lg font-bold">C</text>
+
+                        <!-- Вершина D -->
+                        <circle cx="180" cy="232" r="24" class="fill-blue-600 stroke-blue-800 dark:stroke-blue-400" stroke-width="2.5" />
+                        <text x="180" y="239" text-anchor="middle" fill="#ffffff" class="font-sans text-lg font-bold">D</text>
+                    </svg>
+                    <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ориентированный ациклический граф (4 вершины, 4 дуги)</span>
+                </div>
+
+                <!-- Блок оформления словаря Python в стиле редактора кода -->
+                <div class="lg:col-span-7">
+                    <div class="rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-900 text-slate-100 shadow-inner">
+                        <!-- Верхняя панель окна редактора -->
+                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-800 border-b border-slate-700">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <span class="ml-2 text-xs font-mono text-slate-400">graph_model.py</span>
+                            </div>
+                            <span class="text-xs font-mono text-slate-400">Python 3</span>
+                        </div>
+
+                        <!-- Тело редактора -->
+                        <div class="p-4 sm:p-5 font-mono text-sm sm:text-base space-y-3">
+                            <div class="text-blue-400 font-semibold">graph = {</div>
+
+                            <!-- Строка A -->
+                            <div class="pl-4 sm:pl-6 flex flex-wrap items-center gap-2">
+                                <span class="text-emerald-400">'A'</span><span class="text-slate-300">: [</span>
+                                <input type="text" id="gA" autocomplete="off" spellcheck="false" placeholder="'B', 'C'"
+                                    class="code-input w-36 sm:w-44 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 placeholder-slate-500 text-sm">
+                                <span class="text-slate-300">],</span>
+                                <span id="fb-gA" class="text-xs font-sans"></span>
+                            </div>
+
+                            <!-- Строка B -->
+                            <div class="pl-4 sm:pl-6 flex flex-wrap items-center gap-2">
+                                <span class="text-emerald-400">'B'</span><span class="text-slate-300">: [</span>
+                                <input type="text" id="gB" autocomplete="off" spellcheck="false" placeholder="..."
+                                    class="code-input w-36 sm:w-44 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 placeholder-slate-500 text-sm">
+                                <span class="text-slate-300">],</span>
+                                <span id="fb-gB" class="text-xs font-sans"></span>
+                            </div>
+
+                            <!-- Строка C -->
+                            <div class="pl-4 sm:pl-6 flex flex-wrap items-center gap-2">
+                                <span class="text-emerald-400">'C'</span><span class="text-slate-300">: [</span>
+                                <input type="text" id="gC" autocomplete="off" spellcheck="false" placeholder="..."
+                                    class="code-input w-36 sm:w-44 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 placeholder-slate-500 text-sm">
+                                <span class="text-slate-300">],</span>
+                                <span id="fb-gC" class="text-xs font-sans"></span>
+                            </div>
+
+                            <!-- Строка D -->
+                            <div class="pl-4 sm:pl-6 flex flex-wrap items-center gap-2">
+                                <span class="text-emerald-400">'D'</span><span class="text-slate-300">: [</span>
+                                <input type="text" id="gD" autocomplete="off" spellcheck="false" placeholder=""
+                                    class="code-input w-36 sm:w-44 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 placeholder-slate-500 text-sm">
+                                <span class="text-slate-300">]</span>
+                                <span id="fb-gD" class="text-xs font-sans"></span>
+                            </div>
+
+                            <div class="text-blue-400 font-semibold">}</div>
+                        </div>
+                    </div>
+
+                    <!-- Подсказка под блоком -->
+                    <div class="mt-3 flex items-start gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/60 rounded-xl p-3">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>
+                            Перечислите соседей в кавычках через запятую (например: <code class="font-mono text-slate-800 dark:text-slate-200">'B', 'C'</code>). Если из вершины стрелки не выходят, оставьте поле внутри квадратных скобок пустым.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЗАДАНИЕ 2: ТАБЛИЦА РУЧНОЙ ТРАССИРОВКИ BFS -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-bold shrink-0">2</span>
+                    Таблица ручной трассировки BFS (старт из вершины 'A')
+                </h2>
+                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    4 балла (по 1 за шаг)
+                </span>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mb-4">
+                Заполните состояние очереди <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-sm">queue</code> и списка посещённых вершин <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-sm">visited</code> после завершения каждого шага цикла. Можно писать со скобками (<code class="font-mono text-xs">['B', 'C']</code>) или просто через запятую (<code class="font-mono text-xs">B, C</code>). Для пустой очереди введите <code class="font-mono text-xs">[]</code> или оставьте поле пустым.
+            </p>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                <table class="w-full text-left border-collapse min-w-[620px]">
+                    <thead>
+                        <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                            <th class="py-3.5 px-4 font-semibold w-[38%]">Шаг и действие</th>
+                            <th class="py-3.5 px-4 font-semibold w-[31%]">Очередь на проверку (queue)</th>
+                            <th class="py-3.5 px-4 font-semibold w-[31%]">Посещённые узлы (visited)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-700/80 text-sm">
+                        <!-- Строка 0: Образец -->
+                        <tr class="bg-slate-50/80 dark:bg-slate-800/30">
+                            <td class="py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
+                                <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 mr-1.5">Образец</span>
+                                Старт из 'A'
+                            </td>
+                            <td class="py-3 px-4">
+                                <input type="text" value="['A']" disabled
+                                    class="w-full px-3 py-2 rounded-lg font-mono text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed">
+                            </td>
+                            <td class="py-3 px-4">
+                                <input type="text" value="['A']" disabled
+                                    class="w-full px-3 py-2 rounded-lg font-mono text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed">
+                            </td>
+                        </tr>
+
+                        <!-- Строка 1 -->
+                        <tr id="row-step1" class="transition-colors">
+                            <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200">
+                                <div class="font-semibold">Шаг 1: извлекаем 'A'</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">соседи: B, C</div>
+                                <div id="fb-step1" class="mt-1 text-xs"></div>
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="q1" autocomplete="off" spellcheck="false" placeholder="['B', 'C']"
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="v1" autocomplete="off" spellcheck="false" placeholder="['A', 'B', 'C']"
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                        </tr>
+
+                        <!-- Строка 2 -->
+                        <tr id="row-step2" class="transition-colors">
+                            <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200">
+                                <div class="font-semibold">Шаг 2: извлекаем 'B'</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">сосед: D</div>
+                                <div id="fb-step2" class="mt-1 text-xs"></div>
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="q2" autocomplete="off" spellcheck="false" placeholder="..."
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="v2" autocomplete="off" spellcheck="false" placeholder="..."
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                        </tr>
+
+                        <!-- Строка 3 -->
+                        <tr id="row-step3" class="transition-colors">
+                            <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200">
+                                <div class="font-semibold">Шаг 3: извлекаем 'C'</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">сосед: D</div>
+                                <div id="fb-step3" class="mt-1 text-xs"></div>
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="q3" autocomplete="off" spellcheck="false" placeholder="..."
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="v3" autocomplete="off" spellcheck="false" placeholder="..."
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                        </tr>
+
+                        <!-- Строка 4 -->
+                        <tr id="row-step4" class="transition-colors">
+                            <td class="py-3.5 px-4 text-slate-800 dark:text-slate-200">
+                                <div class="font-semibold">Шаг 4: извлекаем 'D'</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">соседей нет</div>
+                                <div id="fb-step4" class="mt-1 text-xs"></div>
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="q4" autocomplete="off" spellcheck="false" placeholder="[] или пусто"
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                            <td class="py-3.5 px-4 align-top">
+                                <input type="text" id="v4" autocomplete="off" spellcheck="false" placeholder="..."
+                                    class="w-full px-3 py-2.5 rounded-lg font-mono text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ЗАДАНИЕ 3: ТЕСТ НА ПОНИМАНИЕ АЛГОРИТМА И КОДА -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-bold shrink-0">3</span>
+                    Тест на понимание алгоритма BFS и кода Python
+                </h2>
+                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    4 балла (по 1 за вопрос)
+                </span>
+            </div>
+
+            <!-- Контейнер вопросов, заполняется скриптом с перемешиванием вариантов -->
+            <div id="quizContainer" class="space-y-6"></div>
+        </section>
+
+        <!-- БАННЕР ОШИБКИ ВАЛИДАЦИИ (замена стандартного alert) -->
+        <div id="validationAlert" class="hidden rounded-2xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 p-4 text-red-800 dark:text-red-200 flex items-center gap-3 shadow-sm">
+            <svg class="w-6 h-6 text-red-600 dark:text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div id="validationAlertText" class="text-sm font-medium"></div>
+        </div>
+
+        <!-- КНОПКА ПРОВЕРКИ -->
+        <div id="submitContainer" class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="text-sm text-slate-600 dark:text-slate-400">
+                После нажатия кнопки изменить ответы будет нельзя. Проверьте заполнение всех полей.
+            </div>
+            <button type="button" id="submitBtn" onclick="evaluateHomework()"
+                class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-base shadow-md shadow-blue-600/20 transition cursor-pointer shrink-0">
+                Проверить и получить оценку
+            </button>
+        </div>
+
+        <!-- ИТОГОВАЯ КАРТОЧКА ОТЧЁТА (появляется после проверки) -->
+        <section id="resultCard" class="hidden animate-result bg-white dark:bg-slate-900 border-2 border-blue-500 dark:border-blue-500 rounded-2xl p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 mb-2">
+                        Работа проверена
+                    </span>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white" id="resStudentTitle"></h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" id="resMetaInfo"></p>
+                </div>
+
+                <!-- Блок оценки ФО -->
+                <div class="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl px-5 py-3.5">
+                    <div class="text-center pr-4 border-r border-slate-200 dark:border-slate-700">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Первичный балл</div>
+                        <div class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5" id="resPrimaryScore">0 / 12</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Оценка ФО</div>
+                        <div class="text-lg sm:text-xl font-bold text-blue-600 dark:text-blue-400 mt-0.5" id="resFoGrade"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Детализация по блокам -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 flex items-center justify-between">
+                    <span class="text-sm text-slate-600 dark:text-slate-300">Задание 1 (Словарь)</span>
+                    <span class="font-bold text-slate-900 dark:text-white" id="resT1">0 / 4</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 flex items-center justify-between">
+                    <span class="text-sm text-slate-600 dark:text-slate-300">Задание 2 (Трассировка)</span>
+                    <span class="font-bold text-slate-900 dark:text-white" id="resT2">0 / 4</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/70 flex items-center justify-between">
+                    <span class="text-sm text-slate-600 dark:text-slate-300">Задание 3 (Тест BFS)</span>
+                    <span class="font-bold text-slate-900 dark:text-white" id="resT3">0 / 4</span>
+                </div>
+            </div>
+
+            <!-- Статус фоновой отправки и кнопка скачивания отчёта -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-3">
+                <div id="gasStatusBox" class="text-sm flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                    <!-- Заполняется динамически -->
+                </div>
+                <button type="button" onclick="downloadJsonReport()"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium text-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Скачать отчёт (.json)
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // URL веб-приложения Google Apps Script (оканчивается на /exec).
+        // Вставьте сюда адрес СВОЕГО развёртывания скрипта Code.gs — именно туда уйдут результаты.
+        const GAS_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzsSS6dXlQqBd3dymTYVSEx_GUCtbr6QCgKZFzKoeYBVopXo5U8or2RpLvlzqOGWJrNCA/exec";
+
+        // Фиксация времени начала работы
+        const PAGE_START_TIME = Date.now();
+        let finalReportPayload = null;
+        let isSubmitted = false;
+
+        // Уникальный ID сдачи: скрипт по нему отсекает дубли при повторной отправке
+        function makeSubmissionId() {
+            if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        }
+
+        // База вопросов для Задания 3
+        const QUIZ_QUESTIONS = [
+            {
+                id: "q_bfs_meaning",
+                question: "1. Как расшифровывается аббревиатура BFS и по какому принципу работает алгоритм?",
+                correct: "Breadth-First Search (поиск в ширину) — проверяет вершины слоями (волнами) удаления от старта.",
+                distractors: [
+                    "Best-First Search — выбирает вершину с наименьшим весом ребра.",
+                    "Binary-Fast Search — делит граф пополам на каждом шаге.",
+                    "Back-Forward Search — идёт вглубь до тупика, а затем возвращается назад."
+                ],
+                explanation: "BFS (Breadth-First Search — поиск в ширину) сначала посещает всех прямых соседей стартовой вершины (1-й слой), затем соседей соседей (2-й слой) и т.д."
+            },
+            {
+                id: "q_pop_zero",
+                question: "2. Что произойдёт, если в программе вместо queue.pop(0) написать queue.pop() с пустыми скобками?",
+                correct: "Python заберёт элемент с конца списка, очередь превратится в стек, и алгоритм выполнит поиск в глубину (DFS).",
+                distractors: [
+                    "Программа выдаст ошибку синтаксиса IndexError.",
+                    "Алгоритм зациклится на первой же вершине.",
+                    "Ничего не изменится, pop() и pop(0) работают одинаково."
+                ],
+                explanation: "Метод pop() без индекса удаляет и возвращает последний элемент списка (принцип LIFO — стек), что превращает обход в поиск в глубину (DFS)."
+            },
+            {
+                id: "q_visited_check",
+                question: "3. Почему на Шаге 3 (при проверке вершины 'C') вершина 'D' не добавляется в очередь во второй раз?",
+                correct: "Вершина 'D' уже была записана в список visited на Шаге 2 (при проверке 'B'), поэтому сработало условие if neighbor not in visited:.",
+                distractors: [
+                    "Потому что у вершины 'D' нет исходящих стрелок.",
+                    "Потому что в очереди queue не может находиться больше двух элементов.",
+                    "Потому что алгоритм BFS игнорирует вершины с двумя входящими дугами."
+                ],
+                explanation: "Добавление вершины в visited происходит сразу при постановке её в очередь (на Шаге 2), поэтому при повторном обнаружении из 'C' условие if neighbor not in visited не выполняется."
+            },
+            {
+                id: "q_disconnected",
+                question: "4. Как программа на Python определяет, что граф является несвязным (не до всех вершин можно добраться от старта)?",
+                correct: "Сравнивает длину списка посещённых вершин с общим количеством ключей в словаре: len(visited) < len(graph).",
+                distractors: [
+                    "Проверяет, остался ли непустым список queue после завершения цикла while.",
+                    "Считает количество пустых списков [] в словаре graph.",
+                    "Проверяет условие len(visited) == 0."
+                ],
+                explanation: "Цикл while всегда завершается при пустой очереди. Если после обхода число посещённых вершин len(visited) меньше общего числа узлов len(graph), значит остались недостижимые компоненты."
+            }
+        ];
+
+        /**
+         * Перемешивание массива по алгоритму Фишера — Йетса
+         */
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * Отрисовка теста с перемешанными вариантами ответа при загрузке страницы
+         */
+        function renderQuiz() {
+            const container = document.getElementById("quizContainer");
+            container.innerHTML = "";
+
+            QUIZ_QUESTIONS.forEach((item, qIndex) => {
+                const options = shuffleArray([
+                    { text: item.correct, isCorrect: true },
+                    ...item.distractors.map(d => ({ text: d, isCorrect: false }))
+                ]);
+
+                const qBlock = document.createElement("div");
+                qBlock.id = `qblock-${item.id}`;
+                qBlock.className = "p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/30 transition-colors";
+
+                let optionsHtml = "";
+                options.forEach((opt, optIdx) => {
+                    const radioId = `${item.id}_opt_${optIdx}`;
+                    optionsHtml += `
+                        <label for="${radioId}" id="lbl_${radioId}"
+                            class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-blue-400 dark:hover:border-blue-500 cursor-pointer transition select-none">
+                            <input type="radio" name="${item.id}" id="${radioId}" value="${opt.isCorrect ? '1' : '0'}"
+                                class="mt-1 w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500 shrink-0">
+                            <span class="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-snug">${opt.text}</span>
+                        </label>
+                    `;
+                });
+
+                qBlock.innerHTML = `
+                    <div class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base mb-3.5">${item.question}</div>
+                    <div class="space-y-2.5">${optionsHtml}</div>
+                    <div id="fb-${item.id}" class="hidden mt-3 text-xs sm:text-sm p-3 rounded-lg"></div>
+                `;
+
+                container.appendChild(qBlock);
+            });
+        }
+
+        /**
+         * Умная нормализация списка вершин из текстового ввода.
+         * Удаляет внешние скобки [], кавычки '' и "", пробелы, разбивает по запятым/пробелам.
+         */
+        function parseVertexTokens(rawValue, allowEmptyKeywords = false) {
+            if (!rawValue) return [];
+            let cleaned = String(rawValue).trim();
+
+            // Убираем внешние квадратные или круглые скобки, если ученик их ввёл
+            cleaned = cleaned.replace(/^[\[\(\{]+|[\]\)\}]+$/g, "").trim();
+
+            if (!cleaned) return [];
+
+            // Проверка ключевых слов пустоты (для пустой очереди в Задании 2)
+            if (allowEmptyKeywords) {
+                const lower = cleaned.replace(/['"`.,!]/g, "").toLowerCase();
+                if (["пусто", "пустая", "нет", "none", "empty"].includes(lower)) {
+                    return [];
+                }
+            }
+
+            // Разбиваем по запятым или пробелам, очищаем кавычки и переводим в верхний регистр
+            const tokens = cleaned
+                .split(/[\s,]+/)
+                .map(tok => tok.replace(/^['"`]+|['"`]+$/g, "").trim().toUpperCase())
+                .filter(tok => tok.length > 0);
+
+            return tokens;
+        }
+
+        /**
+         * Сравнение двух массивов строк (с учётом или без учёта порядка)
+         */
+        function arraysMatch(actual, expected, ignoreOrder = false) {
+            if (actual.length !== expected.length) return false;
+            if (ignoreOrder) {
+                const aSorted = [...actual].sort();
+                const eSorted = [...expected].sort();
+                return aSorted.every((val, idx) => val === eSorted[idx]);
+            }
+            return actual.every((val, idx) => val === expected[idx]);
+        }
+
+        /**
+         * Показ или скрытие встроенного баннера предупреждения (без alert)
+         */
+        function showValidationBanner(message) {
+            const banner = document.getElementById("validationAlert");
+            const textEl = document.getElementById("validationAlertText");
+            textEl.textContent = message;
+            banner.classList.remove("hidden");
+        }
+
+        function hideValidationBanner() {
+            document.getElementById("validationAlert").classList.add("hidden");
+        }
+
+        /**
+         * Перевод первичных баллов (из 12) в 10-балльную шкалу ФО школ Казахстана
+         */
+        function calculateFoGrade(score) {
+            if (score >= 11) return "10 / 10 (Отлично)";
+            if (score >= 9)  return "8–9 / 10 (Хорошо)";
+            if (score >= 6)  return "6–7 / 10 (Удовлетворительно)";
+            return "3–5 / 10 (Нужно повторить теорию)";
+        }
+
+        /**
+         * Основная функция проверки всех заданий, блокировки полей и формирования отчёта
+         */
+        function evaluateHomework() {
+            if (isSubmitted) return;
+
+            const nameInput = document.getElementById("studentName");
+            const classSelect = document.getElementById("studentClass");
+            const studentName = nameInput.value.trim();
+            const studentClass = classSelect.value;
+
+            // Проверка обязательных полей идентификации
+            if (!studentName || !studentClass) {
+                showValidationBanner("Пожалуйста, укажите Фамилию и Имя, а также выберите ваш класс перед проверкой работы.");
+                document.getElementById("studentCard").scrollIntoView({ behavior: "smooth", block: "center" });
+                if (!studentName) nameInput.focus();
+                else classSelect.focus();
+                return;
+            }
+
+            hideValidationBanner();
+            isSubmitted = true;
+
+            // -----------------------------------------------------------------
+            // 1. ПРОВЕРКА ЗАДАНИЯ 1 (Словарь смежности, 4 балла)
+            // -----------------------------------------------------------------
+            const t1Spec = [
+                { id: "gA", expected: ["B", "C"], hint: "Правильно: 'B', 'C' (от A идут стрелки к B и C)" },
+                { id: "gB", expected: ["D"],      hint: "Правильно: 'D' (от B идёт стрелка только к D)" },
+                { id: "gC", expected: ["D"],      hint: "Правильно: 'D' (от C идёт стрелка только к D)" },
+                { id: "gD", expected: [],         hint: "Правильно: пусто (из вершины D дуги не выходят)" }
+            ];
+
+            let t1Score = 0;
+            const t1Details = {};
+
+            t1Spec.forEach(item => {
+                const inputEl = document.getElementById(item.id);
+                const fbEl = document.getElementById(`fb-${item.id}`);
+                const tokens = parseVertexTokens(inputEl.value, false);
+                // Для вершины A допускаем любой порядок ('B', 'C' или 'C', 'B')
+                const isCorrect = arraysMatch(tokens, item.expected, true);
+
+                t1Details[item.id] = { raw: inputEl.value, parsed: tokens, correct: isCorrect };
+
+                if (isCorrect) {
+                    t1Score += 1;
+                    inputEl.classList.remove("border-slate-600", "bg-slate-800", "text-amber-300");
+                    inputEl.classList.add("border-emerald-500", "bg-emerald-950/40", "text-emerald-300");
+                    fbEl.innerHTML = `<span class="text-emerald-400 font-semibold">✅ +1 балл</span>`;
+                } else {
+                    inputEl.classList.remove("border-slate-600", "bg-slate-800", "text-amber-300");
+                    inputEl.classList.add("border-rose-500", "bg-rose-950/40", "text-rose-300");
+                    fbEl.innerHTML = `<span class="text-rose-400 font-medium">❌ 0 б. (${item.hint})</span>`;
+                }
+            });
+
+            // -----------------------------------------------------------------
+            // 2. ПРОВЕРКА ЗАДАНИЯ 2 (Таблица трассировки BFS, 4 балла)
+            // -----------------------------------------------------------------
+            const t2Spec = [
+                {
+                    step: 1, qId: "q1", vId: "v1",
+                    expQ: ["B", "C"], expV: ["A", "B", "C"],
+                    hint: "Очередь: ['B', 'C'] | Посещённые: ['A', 'B', 'C']"
+                },
+                {
+                    step: 2, qId: "q2", vId: "v2",
+                    expQ: ["C", "D"], expV: ["A", "B", "C", "D"],
+                    hint: "Очередь: ['C', 'D'] | Посещённые: ['A', 'B', 'C', 'D']"
+                },
+                {
+                    step: 3, qId: "q3", vId: "v3",
+                    expQ: ["D"], expV: ["A", "B", "C", "D"],
+                    hint: "Очередь: ['D'] (узел D уже в visited!) | Посещённые: ['A', 'B', 'C', 'D']"
+                },
+                {
+                    step: 4, qId: "q4", vId: "v4",
+                    expQ: [], expV: ["A", "B", "C", "D"],
+                    hint: "Очередь: [] (пусто) | Посещённые: ['A', 'B', 'C', 'D']"
+                }
+            ];
+
+            let t2Score = 0;
+            const t2Details = {};
+
+            t2Spec.forEach(row => {
+                const qEl = document.getElementById(row.qId);
+                const vEl = document.getElementById(row.vId);
+                const fbEl = document.getElementById(`fb-step${row.step}`);
+                const trEl = document.getElementById(`row-step${row.step}`);
+
+                const qTokens = parseVertexTokens(qEl.value, row.expQ.length === 0);
+                const vTokens = parseVertexTokens(vEl.value, false);
+
+                const qOk = arraysMatch(qTokens, row.expQ, false);
+                const vOk = arraysMatch(vTokens, row.expV, false);
+                const rowOk = qOk && vOk;
+
+                t2Details[`step${row.step}`] = {
+                    queueRaw: qEl.value,
+                    visitedRaw: vEl.value,
+                    correct: rowOk
+                };
+
+                // Подсветка индивидуальных ячеек
+                [qEl, vEl].forEach(el => el.classList.remove("border-slate-300", "dark:border-slate-600"));
+                qEl.classList.add(qOk ? "border-emerald-500" : "border-rose-500");
+                vEl.classList.add(vOk ? "border-emerald-500" : "border-rose-500");
+
+                if (rowOk) {
+                    t2Score += 1;
+                    trEl.classList.add("bg-emerald-50/50", "dark:bg-emerald-950/20");
+                    fbEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">✅ Верно (+1 балл)</span>`;
+                } else {
+                    trEl.classList.add("bg-rose-50/50", "dark:bg-rose-950/20");
+                    fbEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-medium">❌ Ошибка. ${row.hint}</span>`;
+                }
+            });
+
+            // -----------------------------------------------------------------
+            // 3. ПРОВЕРКА ЗАДАНИЯ 3 (Тест на понимание, 4 балла)
+            // -----------------------------------------------------------------
+            let t3Score = 0;
+            const t3Details = {};
+
+            QUIZ_QUESTIONS.forEach(item => {
+                const radios = document.querySelectorAll(`input[name="${item.id}"]`);
+                const fbEl = document.getElementById(`fb-${item.id}`);
+                const qBlock = document.getElementById(`qblock-${item.id}`);
+
+                let selectedRadio = null;
+                let correctRadio = null;
+
+                radios.forEach(r => {
+                    if (r.checked) selectedRadio = r;
+                    if (r.value === "1") correctRadio = r;
+                });
+
+                const isCorrect = selectedRadio && selectedRadio.value === "1";
+                t3Details[item.id] = {
+                    answered: Boolean(selectedRadio),
+                    correct: Boolean(isCorrect)
+                };
+
+                // Подсвечиваем правильный вариант зелёным
+                if (correctRadio) {
+                    const correctLbl = document.getElementById(`lbl_${correctRadio.id}`);
+                    correctLbl.classList.remove("border-slate-200", "dark:border-slate-700", "bg-white", "dark:bg-slate-900");
+                    correctLbl.classList.add("border-emerald-500", "bg-emerald-50", "dark:bg-emerald-950/40", "dark:border-emerald-500");
+                }
+
+                // Если выбран неверный вариант — подсвечиваем его красным
+                if (selectedRadio && !isCorrect) {
+                    const wrongLbl = document.getElementById(`lbl_${selectedRadio.id}`);
+                    wrongLbl.classList.remove("border-slate-200", "dark:border-slate-700", "bg-white", "dark:bg-slate-900");
+                    wrongLbl.classList.add("border-rose-500", "bg-rose-50", "dark:bg-rose-950/40", "dark:border-rose-500");
+                }
+
+                fbEl.classList.remove("hidden");
+                if (isCorrect) {
+                    t3Score += 1;
+                    fbEl.classList.add("bg-emerald-100/70", "dark:bg-emerald-950/50", "text-emerald-800", "dark:text-emerald-200");
+                    fbEl.innerHTML = `<strong>✅ Верно (+1 балл).</strong> ${item.explanation}`;
+                } else {
+                    qBlock.classList.add("border-rose-300", "dark:border-rose-800/70");
+                    fbEl.classList.add("bg-rose-100/70", "dark:bg-rose-950/50", "text-rose-800", "dark:text-rose-200");
+                    const prefix = selectedRadio ? "❌ Неверно (0 баллов)." : "❌ Ответ не выбран (0 баллов).";
+                    fbEl.innerHTML = `<strong>${prefix}</strong> ${item.explanation}`;
+                }
+            });
+
+            // -----------------------------------------------------------------
+            // 4. БЛОКИРОВКА ВСЕХ ПОЛЕЙ ОТ РЕДАКТИРОВАНИЯ
+            // -----------------------------------------------------------------
+            document.querySelectorAll("input, select").forEach(el => {
+                el.disabled = true;
+                el.classList.add("cursor-not-allowed");
+            });
+
+            const submitBtn = document.getElementById("submitBtn");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Работа сдана и проверена";
+            submitBtn.classList.remove("bg-blue-600", "hover:bg-blue-700");
+            submitBtn.classList.add("bg-slate-400", "dark:bg-slate-700", "cursor-not-allowed", "shadow-none");
+
+            // -----------------------------------------------------------------
+            // 5. ПОДСЧЁТ ИТОГОВОЙ ОЦЕНКИ И ОТРИСОВКА ОТЧЁТА
+            // -----------------------------------------------------------------
+            const totalScore = t1Score + t2Score + t3Score;
+            const foGrade = calculateFoGrade(totalScore);
+            const elapsedSec = Math.max(1, Math.round((Date.now() - PAGE_START_TIME) / 1000));
+            const mins = Math.floor(elapsedSec / 60);
+            const secs = elapsedSec % 60;
+            const timeFormatted = `${mins} мин ${String(secs).padStart(2, "0")} сек`;
+            const submittedAt = new Date().toLocaleString("ru-RU");
+
+            document.getElementById("resStudentTitle").textContent = `${studentName} (${studentClass})`;
+            document.getElementById("resMetaInfo").textContent = `Дата: ${submittedAt} • Время выполнения: ${timeFormatted}`;
+            document.getElementById("resPrimaryScore").textContent = `${totalScore} / 12`;
+            document.getElementById("resFoGrade").textContent = foGrade;
+
+            document.getElementById("resT1").textContent = `${t1Score} / 4`;
+            document.getElementById("resT2").textContent = `${t2Score} / 4`;
+            document.getElementById("resT3").textContent = `${t3Score} / 4`;
+
+            const resultCard = document.getElementById("resultCard");
+            resultCard.classList.remove("hidden");
+            resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+            // Формируем JSON-отчёт
+            finalReportPayload = {
+                mode: "homework_bfs_11",
+                id: makeSubmissionId(),
+                topic: "Алгоритм поиска в ширину (BFS) на Python",
+                name: studentName,
+                cls: studentClass,
+                date: submittedAt,
+                elapsedSec: elapsedSec,
+                score: totalScore,
+                max: 12,
+                foGrade: foGrade,
+                breakdown: {
+                    task1_dictionary: t1Score,
+                    task2_trace: t2Score,
+                    task3_quiz: t3Score
+                },
+                details: {
+                    task1: t1Details,
+                    task2: t2Details,
+                    task3: t3Details
+                }
+            };
+
+            // Отправляем данные на Google Apps Script в фоне
+            sendReportToGAS(finalReportPayload);
+        }
+
+        const GAS_ICONS = {
+            sending: `<svg class="w-4 h-4 mt-0.5 animate-spin text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>`,
+            ok: `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`,
+            warn: `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+        };
+
+        /**
+         * Статус отправки отчёта (sending | ok | warn), при необходимости с кнопкой «Отправить ещё раз»
+         */
+        function setGasStatus(kind, message, withRetry = false) {
+            const box = document.getElementById("gasStatusBox");
+            const color = {
+                sending: "text-slate-600 dark:text-slate-300",
+                ok: "text-emerald-600 dark:text-emerald-400 font-medium",
+                warn: "text-amber-600 dark:text-amber-400 font-medium"
+            }[kind];
+            box.innerHTML = `<span class="inline-flex items-start gap-1.5 ${color}">${GAS_ICONS[kind]}<span data-msg></span></span>`;
+            box.querySelector("[data-msg]").textContent = message;
+
+            if (withRetry) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = "Отправить ещё раз";
+                btn.className = "ml-2 px-3 py-1 rounded-lg border border-amber-400 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer";
+                btn.addEventListener("click", () => sendReportToGAS(finalReportPayload));
+                box.appendChild(btn);
+            }
+        }
+
+        /**
+         * Отправка JSON-отчёта в Google Apps Script (сохраняется на Диск учителя).
+         * 1) Обычный запрос — читаем ответ скрипта и точно знаем, принят ли отчёт.
+         * 2) Если браузер заблокировал чтение ответа (CORS) — шлём вслепую (no-cors);
+         *    дубль не страшен: скрипт игнорирует повторный ID.
+         */
+        async function sendReportToGAS(payload) {
+            if (!GAS_ENDPOINT_URL || GAS_ENDPOINT_URL.includes("ВСТАВЬТЕ")) {
+                setGasStatus("warn", "Адрес приёма результатов не настроен — скачайте отчёт (.json) и передайте учителю.");
+                return;
+            }
+
+            setGasStatus("sending", "Отправка отчёта учителю...");
+            const body = JSON.stringify(payload);
+            const headers = { "Content-Type": "text/plain;charset=utf-8" };
+
+            try {
+                const resp = await fetch(GAS_ENDPOINT_URL, { method: "POST", headers, body });
+                const result = await resp.json();
+                if (result && result.ok) {
+                    setGasStatus("ok", "Отчёт отправлен учителю и сохранён. Вы также можете сделать скриншот или скачать файл.");
+                } else {
+                    const reason = result && result.error ? `: ${result.error}` : "";
+                    setGasStatus("warn", `Сервер не принял отчёт${reason}. Нажмите «Отправить ещё раз» или скачайте .json.`, true);
+                }
+                return;
+            } catch (err) {
+                // CORS или сеть — пробуем отправить вслепую
+            }
+
+            try {
+                await fetch(GAS_ENDPOINT_URL, { method: "POST", mode: "no-cors", headers, body });
+                setGasStatus("warn", "Отчёт отправлен, но подтверждение не получено. Если учитель не увидит работу — нажмите «Отправить ещё раз» (дубли не создаются) или скачайте .json.", true);
+            } catch (err) {
+                setGasStatus("warn", "Нет подключения к серверу — нажмите «Отправить ещё раз», сделайте скриншот или скачайте .json отчёт.", true);
+            }
+        }
+
+        /**
+         * Скачивание JSON-отчёта на устройство ученика
+         */
+        function downloadJsonReport() {
+            if (!finalReportPayload) return;
+            const safeName = finalReportPayload.name.replace(/\s+/g, "_");
+            const safeClass = finalReportPayload.cls;
+            const fileName = `BFS_DZ_${safeClass}_${safeName}.json`;
+
+            const blob = new Blob([JSON.stringify(finalReportPayload, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Инициализация теста при открытии страницы
+        document.addEventListener("DOMContentLoaded", renderQuiz);
+    </script>
+</body>
+</html>
