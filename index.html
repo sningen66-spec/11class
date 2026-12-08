@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СОР • Алгоритмы на графах и деревьях (11 класс)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --ok: #059669;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  input, select {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    user-select: text;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Стартовый экран */
+  #start-screen {
+    max-width: 680px;
+    margin: 50px auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  }
+
+  h1 { margin: 0 0 8px; color: var(--primary); font-size: 1.45rem; }
+  .subtitle { color: #475569; margin-bottom: 20px; font-size: 0.95rem; }
+
+  .rules-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 5px solid var(--danger);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    font-size: 0.92rem;
+  }
+  .rules-box strong { color: #991b1b; display: block; margin-bottom: 6px; }
+  .rules-box ul { margin: 0; padding-left: 20px; }
+  .rules-box li { margin-bottom: 4px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+  label { font-weight: 600; font-size: 0.92rem; display: block; margin-bottom: 5px; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+  }
+  input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--primary); }
+  .btn-danger { background: var(--danger); }
+  .btn-ok { background: var(--ok); width: 100%; font-size: 1.05rem; padding: 14px; }
+
+  /* Верхняя панель во время теста */
+  #exam-screen { display: none; padding-bottom: 50px; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  .topbar-info { font-size: 0.92rem; }
+  .topbar-badges { display: flex; gap: 12px; align-items: center; }
+
+  .pill {
+    background: rgba(255,255,255,0.15);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .pill.warn { background: #b45309; border-color: #fde68a; }
+  .pill.timer-low { background: #dc2626; animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.75; }
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 22px auto;
+    padding: 0 16px;
+  }
+
+  .task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .task-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #eff6ff;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .task-title { font-weight: 700; font-size: 1.08rem; color: var(--primary); }
+  .pts-badge {
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+    margin: 12px 0;
+    text-align: center;
+  }
+  .svg-wrap svg { max-width: 520px; width: 100%; height: auto; }
+
+  pre.code-box {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.92rem;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .code-select {
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+    width: auto;
+    display: inline-block;
+  }
+
+  .answer-row {
+    margin-top: 14px;
+    max-width: 420px;
+  }
+  .hint-format {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 4px;
+  }
+
+  /* Модальное окно предупреждения о нарушении */
+  #violation-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-box {
+    background: #fff;
+    border: 3px solid var(--danger);
+    border-radius: 14px;
+    max-width: 500px;
+    padding: 28px;
+    text-align: center;
+  }
+  .modal-box h2 { color: var(--danger); margin-top: 0; }
+
+  /* Итоговый экран */
+  #result-screen {
+    display: none;
+    max-width: 720px;
+    margin: 40px auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+  .score-hero {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 10px 0;
+  }
+  .detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.92rem;
+  }
+  .detail-table th, .detail-table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .detail-table th { background: #f1f5f9; }
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН 1: ВХОД И ИНСТРУКТАЖ -->
+<div id="start-screen">
+  <h1>СОР: Алгоритмы на графах и деревьях</h1>
+  <div class="subtitle">Информатика, 11 класс • Время выполнения: <b>25 минут</b> • Максимум: <b>12 баллов</b></div>
+
+  <div class="rules-box">
+    <strong>⚠️ Режим контроля академической честности:</strong>
+    <ul>
+      <li>У каждого ученика формируется <b>индивидуальный вариант</b> (уникальные графы, числа и коды).</li>
+      <li>Работа выполняется строго в <b>полноэкранном режиме</b>.</li>
+      <li>Переключение на другие вкладки, сворачивание браузера, выход из полноэкранного режима (<code>Esc</code>) и открытие других окон фиксируются автоматически.</li>
+      <li><b>При 2-м нарушении</b> тест немедленно блокируется и отправляется учителю с текущими баллами и отметкой о нарушении.</li>
+      <li>Копирование текста и контекстное меню отключены.</li>
+    </ul>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label for="inp-name">Фамилия, имя ученика *</label>
+      <input type="text" id="inp-name" placeholder="Например: Сериков Арман" autocomplete="off">
+    </div>
+    <div>
+      <label for="inp-class">Класс *</label>
+      <input type="text" id="inp-class" placeholder="Например: 11А" autocomplete="off">
+    </div>
+  </div>
+
+  <button class="btn" onclick="startExam()">Начать работу (включить полный экран)</button>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО НАРУШЕНИЯ -->
+<div id="violation-modal">
+  <div class="modal-box">
+    <h2>⚠️ Зафиксировано нарушение!</h2>
+    <p id="violation-text">Вы покинули окно тестирования или вышли из полноэкранного режима.</p>
+    <p style="font-weight:700; color:#991b1b;">Следующее нарушение приведёт к автоматическому завершению и сдаче работы!</p>
+    <button class="btn btn-danger" onclick="resumeFullscreen()">Вернуться в тест</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 2: ТЕСТИРОВАНИЕ -->
+<div id="exam-screen">
+  <div class="topbar">
+    <div class="topbar-info">
+      <b id="hdr-student"></b> • Вариант <b id="hdr-variant"></b>
+    </div>
+    <div class="topbar-badges">
+      <div class="pill" id="hdr-violations">Нарушений: 0 / 2</div>
+      <div class="pill" id="hdr-timer">25:00</div>
+    </div>
+  </div>
+
+  <div class="container" id="tasks-container">
+    <!-- Задания генерируются скриптом -->
+  </div>
+
+  <div class="container">
+    <button class="btn btn-ok" onclick="confirmSubmit()">Завершить СОР и отправить результаты учителю</button>
+  </div>
+</div>
+
+<!-- ЭКРАН 3: РЕЗУЛЬТАТЫ -->
+<div id="result-screen">
+  <h1>Работа завершена</h1>
+  <div id="res-meta" class="subtitle"></div>
+  <div class="score-hero" id="res-score"></div>
+  <div id="res-status" style="padding:12px 16px; border-radius:8px; margin-bottom:16px; font-weight:600;"></div>
+  <table class="detail-table" id="res-table">
+    <thead>
+      <tr>
+        <th>Задание</th>
+        <th>Ваш ответ</th>
+        <th>Баллы</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div class="result-actions">
+    <button class="btn" id="btn-txt" onclick="downloadReceipt()">Скачать квитанцию (.txt) на случай сбоя сети</button>
+    <button class="btn" style="background:#475569;" onclick="location.reload()">Подготовить для следующего ученика</button>
+  </div>
+</div>
+
+<script>
+  // URL веб-приложения Google Apps Script для записи результатов
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwEoBiUEIWOPi8KS3bNA7c05iqZVk4JeNcdICuZYPDkNx8tlp29G7L3hJq7iTbWRe7C/exec';
+  const MAX_VIOLATIONS = 2;
+  const EXAM_DURATION_SEC = 25 * 60;
+
+  let examActive = false;
+  let violations = 0;
+  let lastViolationTime = 0;
+  let timeLeft = EXAM_DURATION_SEC;
+  let timerInterval = null;
+  let studentName = '';
+  let studentClass = '';
+  let variantCode = '';
+  let tasksData = [];
+  let receiptText = '';
+
+  // Блокировка контекстного меню, копирования и горячих клавиш
+  document.addEventListener('contextmenu', e => { if (examActive) e.preventDefault(); });
+  document.addEventListener('copy', e => { if (examActive) e.preventDefault(); });
+  document.addEventListener('cut', e => { if (examActive) e.preventDefault(); });
+  document.addEventListener('paste', e => { if (examActive) e.preventDefault(); });
+
+  document.addEventListener('keydown', e => {
+    if (!examActive) return;
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && ['c', 'v', 'x', 'u', 's', 'p', 'a'].includes(e.key.toLowerCase())) ||
+      (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(e.key.toLowerCase()))
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  // Отслеживание потери фокуса / смены вкладки / выхода из fullscreen
+  function registerViolation(reason) {
+    if (!examActive) return;
+    const now = Date.now();
+    if (now - lastViolationTime < 1500) return; // защита от двойного срабатывания blur + visibilitychange
+    lastViolationTime = now;
+
+    violations++;
+    const badge = document.getElementById('hdr-violations');
+    badge.textContent = `Нарушений: ${violations} / ${MAX_VIOLATIONS}`;
+    badge.classList.add('warn');
+
+    if (violations >= MAX_VIOLATIONS) {
+      finishExam(`Автоматическая сдача: превышен лимит нарушений (${reason})`);
+    } else {
+      document.getElementById('violation-text').textContent =
+        `Причина: ${reason}. Зафиксировано нарушение ${violations} из ${MAX_VIOLATIONS}.`;
+      document.getElementById('violation-modal').style.display = 'flex';
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && examActive) {
+      registerViolation('переключение вкладки или сворачивание окна');
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (examActive) {
+      registerViolation('переход в другое окно или программу');
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (examActive && !document.fullscreenElement) {
+      registerViolation('выход из полноэкранного режима');
+    }
+  });
+
+  function resumeFullscreen() {
+    document.getElementById('violation-modal').style.display = 'none';
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    }
+  }
+
+  // Генераторы случайных чисел и перестановок
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ==================== ГЕНЕРАЦИЯ 6 УНИКАЛЬНЫХ ЗАДАНИЙ ====================
+
+  // Задание 1: Подсчёт путей в ориентированном ациклическом графе (2 балла)
+  function buildTask1() {
+    const swapMid1 = Math.random() < 0.5;
+    const swapMid2 = Math.random() < 0.5;
+    const L = [
+      'А',
+      swapMid1 ? 'В' : 'Б',
+      swapMid1 ? 'Б' : 'В',
+      swapMid2 ? 'Д' : 'Г',
+      swapMid2 ? 'Г' : 'Д',
+      'Е'
+    ];
+    // Координаты: 0:(60,110), 1:(195,45), 2:(195,175), 3:(345,45), 4:(345,175), 5:(475,110)
+    const coords = [
+      [60, 110], [195, 45], [195, 175], [345, 45], [345, 175], [475, 110]
+    ];
+
+    // Базовые рёбра + случайные дополнительные (сохраняющие ацикличность)
+    const edges = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5]];
+    const optional = [[2, 1], [1, 4], [2, 3], [3, 4]];
+    let added = 0;
+    optional.forEach(e => {
+      if (Math.random() < 0.6) {
+        edges.push(e);
+        added++;
+      }
+    });
+    if (added < 2) {
+      edges.push(optional[0], optional[1]);
+    }
+
+    // Топологический порядок для подсчёта путей: 0 -> 2 -> 1 -> 3 -> 4 -> 5
+    const topo = [0, 2, 1, 3, 4, 5];
+    const ways = [1, 0, 0, 0, 0, 0];
+    topo.forEach(u => {
+      edges.forEach(([from, to]) => {
+        if (from === u) ways[to] += ways[u];
+      });
+    });
+
+    // Отрисовка SVG со стрелками
+    let svgEdges = '';
+    edges.forEach(([u, v]) => {
+      const [x1, y1] = coords[u];
+      const [x2, y2] = coords[v];
+      const dx = x2 - x1, dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const r = 20;
+      const sx = x1 + (dx / dist) * r;
+      const sy = y1 + (dy / dist) * r;
+      const ex = x2 - (dx / dist) * (r + 4);
+      const ey = y2 - (dy / dist) * (r + 4);
+      svgEdges += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#475569" stroke-width="2.2" marker-end="url(#arr1)"/>`;
+    });
+
+    let svgNodes = '';
+    coords.forEach(([cx, cy], idx) => {
+      const fill = idx === 0 ? '#dbeafe' : (idx === 5 ? '#d1fae5' : '#ffffff');
+      const stroke = idx === 0 ? '#1d4ed8' : (idx === 5 ? '#059669' : '#1e293b');
+      svgNodes += `<circle cx="${cx}" cy="${cy}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>
+        <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-weight="700" font-size="14" fill="#0f172a">${L[idx]}</text>`;
+    });
+
+    const svg = `<svg viewBox="0 0 535 220">
+      <defs><marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#475569"/></marker></defs>
+      ${svgEdges}${svgNodes}
+    </svg>`;
+
+    return {
+      id: 1,
+      title: 'Задание 1. Ориентированные графы и подсчёт путей',
+      points: 2,
+      html: `<p>На рисунке представлена схема дорог между пунктами, по каждой дороге можно двигаться только в направлении стрелки. Сколько различных путей ведёт из пункта <b>${L[0]}</b> в пункт <b>${L[5]}</b>?</p>
+             <div class="svg-wrap">${svg}</div>`,
+      type: 'number',
+      placeholder: 'Введите целое число',
+      hint: 'Укажите только число (например: 7)',
+      correct: String(ways[5]),
+      check: val => val.trim() === String(ways[5]) ? 2 : 0
+    };
+  }
+
+  // Задание 2: Деревья и лемма о рукопожатиях (2 балла)
+  function buildTask2() {
+    const deg3 = randInt(2, 6);
+    const deg2 = randInt(1, 5);
+    const leaves = deg3 + 2; // Из 3*deg3 + 2*deg2 + 1*leaves = 2*(deg3 + deg2 + leaves - 1)
+    const totalV = deg3 + deg2 + leaves;
+
+    return {
+      id: 2,
+      title: 'Задание 2. Свойства деревьев',
+      points: 2,
+      html: `<p>В некотором дереве ровно <b>${totalV}</b> вершин. Известно, что ровно <b>${deg3}</b> вершин имеют степень 3, ровно <b>${deg2}</b> вершин — степень 2, а все остальные вершины являются листьями (имеют степень 1). Сколько листьев в этом дереве?</p>`,
+      type: 'number',
+      placeholder: 'Введите количество листьев',
+      hint: 'Вспомните связь между числом вершин и числом рёбер в дереве',
+      correct: String(leaves),
+      check: val => val.trim() === String(leaves) ? 2 : 0
+    };
+  }
+
+  // Задание 3: Прямое или обратное условие Фано (2 балла)
+  function buildTask3() {
+    const isInverse = Math.random() < 0.5;
+    const templates = [
+      ['00', '010', '10', '111'],
+      ['01', '001', '11', '100'],
+      ['000', '01', '10', '110'],
+      ['00', '101', '11', '011']
+    ];
+    let codes = templates[randInt(0, templates.length - 1)].slice();
+    if (Math.random() < 0.5) {
+      codes = codes.map(c => c.split('').map(b => b === '0' ? '1' : '0').join(''));
+    }
+    if (isInverse) {
+      codes = codes.map(c => c.split('').reverse().join(''));
+    }
+    codes = shuffle(codes);
+    const letters = ['А', 'Б', 'В', 'Г'];
+
+    // Находим все допустимые коды минимальной длины
+    function isValid(cand) {
+      for (const existing of codes) {
+        if (!isInverse) {
+          if (cand.startsWith(existing) || existing.startsWith(cand)) return false;
+        } else {
+          if (cand.endsWith(existing) || existing.endsWith(cand)) return false;
+        }
+      }
+      return true;
+    }
+
+    let validMin = [];
+    for (let len = 1; len <= 4; len++) {
+      const total = 1 << len;
+      for (let mask = 0; mask < total; mask++) {
+        const s = mask.toString(2).padStart(len, '0');
+        if (isValid(s)) validMin.push(s);
+      }
+      if (validMin.length > 0) break;
+    }
+
+    validMin.sort();
+    const pickSmallest = Math.random() < 0.5;
+    const ans = pickSmallest ? validMin[0] : validMin[validMin.length - 1];
+
+    const condName = isInverse
+      ? '<b>обратному условию Фано</b> (ни одно кодовое слово не является окончанием другого)'
+      : '<b>прямому условию Фано</b> (ни одно кодовое слово не является началом другого)';
+    const tieRule = pickSmallest ? 'наименьшим числовым значением' : 'наибольшим числовым значением';
+
+    const listStr = letters.map((lt, i) => `<b>${lt}</b> — <code>${codes[i]}</code>`).join(', ');
+
+    return {
+      id: 3,
+      title: 'Задание 3. Условие Фано',
+      points: 2,
+      html: `<p>Для кодирования пяти букв А, Б, В, Г, Д используется неравномерный двоичный код, удовлетворяющий ${condName}. Известны коды четырёх букв: ${listStr}.</p>
+             <p>Укажите кодовое слово <b>минимальной возможной длины</b> для буквы <b>Д</b>. Если таких слов несколько, запишите слово с <b>${tieRule}</b>.</p>`,
+      type: 'text',
+      placeholder: 'Например: 011',
+      hint: 'Запишите только двоичный код без пробелов и кавычек',
+      correct: ans,
+      check: val => val.trim() === ans ? 2 : 0
+    };
+  }
+
+  // Вспомогательная генерация графа на 6 вершин для Заданий 4 и 5
+  function generateGraph6(poolIndex, labelSet) {
+    const topologies = [
+      [[0,1], [0,2], [1,3], [1,4], [2,5], [4,5]],
+      [[0,1], [0,3], [1,2], [1,4], [3,4], [4,5]],
+      [[0,2], [0,3], [1,2], [2,4], [3,5], [4,5]],
+      [[0,1], [0,2], [1,4], [2,3], [3,4], [4,5]],
+      [[0,1], [0,3], [1,2], [2,5], [3,4], [3,5]],
+      [[0,2], [0,4], [1,2], [1,5], [2,3], [3,4]]
+    ];
+    const edges = topologies[poolIndex % topologies.length];
+    const labels = shuffle(labelSet);
+    const coords = [
+      [80, 50], [260, 50], [440, 50],
+      [80, 175], [260, 175], [440, 175]
+    ];
+
+    // Строим отсортированный список смежности
+    const adj = {};
+    labels.forEach(l => adj[l] = []);
+    edges.forEach(([u, v]) => {
+      adj[labels[u]].push(labels[v]);
+      adj[labels[v]].push(labels[u]);
+    });
+    Object.keys(adj).forEach(k => adj[k].sort());
+
+    // Стартовая вершина со степенью >= 2
+    const candidates = labels.filter(l => adj[l].length >= 2);
+    const start = candidates[randInt(0, candidates.length - 1)];
+
+    let svgEdges = '';
+    edges.forEach(([u, v]) => {
+      svgEdges += `<line x1="${coords[u][0]}" y1="${coords[u][1]}" x2="${coords[v][0]}" y2="${coords[v][1]}" stroke="#64748b" stroke-width="2.4"/>`;
+    });
+    let svgNodes = '';
+    coords.forEach(([cx, cy], i) => {
+      const isStart = labels[i] === start;
+      svgNodes += `<circle cx="${cx}" cy="${cy}" r="20" fill="${isStart ? '#dbeafe' : '#ffffff'}" stroke="${isStart ? '#1d4ed8' : '#1e293b'}" stroke-width="2.4"/>
+        <text x="${cx}" y="${cy + 5}" text-anchor="middle" font-weight="700" font-size="14" fill="#0f172a">${labels[i]}</text>`;
+    });
+
+    const svg = `<svg viewBox="0 0 520 225">${svgEdges}${svgNodes}</svg>`;
+    return { adj, start, svg };
+  }
+
+  // Задание 4: Алгоритм поиска в ширину (BFS) (2 балла)
+  function buildTask4() {
+    const g = generateGraph6(randInt(0, 5), ['A', 'B', 'C', 'D', 'E', 'F']);
+    const visited = new Set([g.start]);
+    const queue = [g.start];
+    const order = [];
+
+    while (queue.length > 0) {
+      const v = queue.shift();
+      order.push(v);
+      for (const u of g.adj[v]) {
+        if (!visited.has(u)) {
+          visited.add(u);
+          queue.push(u);
+        }
+      }
+    }
+
+    const ans = order.join(' ');
+    return {
+      id: 4,
+      title: 'Задание 4. Алгоритм поиска в ширину (BFS)',
+      points: 2,
+      html: `<p>Дан неориентированный граф. При выборе соседей вершины алгоритм просматривает их <b>в алфавитном порядке</b>. Запишите порядок извлечения вершин из очереди при запуске <b>поиска в ширину (BFS)</b> из вершины <b>${g.start}</b>.</p>
+             <div class="svg-wrap">${g.svg}</div>`,
+      type: 'text',
+      placeholder: 'Например: A B C D E F',
+      hint: 'Запишите все 6 букв через пробел (регистр не важен)',
+      correct: ans,
+      check: val => {
+        const norm = val.toUpperCase().replace(/[^A-F]+/g, ' ').trim();
+        return norm === ans ? 2 : 0;
+      }
+    };
+  }
+
+  // Задание 5: Рекурсивный поиск в глубину (DFS) (2 балла)
+  function buildTask5() {
+    const g = generateGraph6(randInt(0, 5) + 2, ['1', '2', '3', '4', '5', '6']);
+    const visited = new Set();
+    const order = [];
+
+    function dfs(v) {
+      visited.add(v);
+      order.push(v);
+      for (const u of g.adj[v]) {
+        if (!visited.has(u)) dfs(u);
+      }
+    }
+    dfs(g.start);
+
+    const ans = order.join(' ');
+    const dictLines = Object.keys(g.adj).sort().map(k => `    '${k}': [${g.adj[k].map(x => `'${x}'`).join(', ')}]`).join(',\n');
+
+    return {
+      id: 5,
+      title: 'Задание 5. Рекурсивный обход в глубину (DFS)',
+      points: 2,
+      html: `<p>Граф задан словарём смежности (соседи упорядочены по возрастанию). Выполняется стандартный рекурсивный обход <code>dfs(graph, '${g.start}', set())</code>, где <code>print(v, end=' ')</code> стоит <b>до</b> цикла <code>for</code>. Какая последовательность чисел будет выведена на экран?</p>
+             <div class="svg-wrap">${g.svg}</div>
+             <pre class="code-box">graph = {\n${dictLines}\n}</pre>`,
+      type: 'text',
+      placeholder: 'Например: 1 2 4 5 3 6',
+      hint: 'Запишите 6 цифр через пробел',
+      correct: ans,
+      check: val => {
+        const norm = val.replace(/[^1-6]+/g, ' ').trim();
+        return norm === ans ? 2 : 0;
+      }
+    };
+  }
+
+  // Задание 6: Реализация DFS на Python (выбор 3 ключевых строк, 2 балла)
+  function buildTask6() {
+    const scenarios = [
+      {
+        desc: 'Функция <code>count_components(graph)</code> должна подсчитывать количество <b>компонент связности</b> в неориентированном графе с помощью рекурсивного DFS.',
+        codeHtml: `def dfs(graph, v, visited):
+    <select class="code-select" id="t6-s1">
+      <option value="">-- строка 1 --</option>
+      <option value="ok">visited.add(v)</option>
+      <option value="w1">visited.remove(v)</option>
+      <option value="w2">visited = set()</option>
+    </select>
+    for u in graph[v]:
+        if u not in visited:
+            dfs(graph, u, visited)
+
+def count_components(graph):
+    visited = set()
+    count = 0
+    for node in graph:
+        if <select class="code-select" id="t6-s2">
+          <option value="">-- условие --</option>
+          <option value="w1">node in visited</option>
+          <option value="ok">node not in visited</option>
+          <option value="w2">len(graph[node]) == 0</option>
+        </select>:
+            dfs(graph, node, visited)
+            <select class="code-select" id="t6-s3">
+              <option value="">-- действие --</option>
+              <option value="ok">count += 1</option>
+              <option value="w1">return count</option>
+              <option value="w2">visited.clear()</option>
+            </select>
+    return count`,
+        correctText: 'visited.add(v); node not in visited; count += 1'
+      },
+      {
+        desc: 'Функция <code>find_path(graph, cur, target, visited, path)</code> ищет маршрут от <code>cur</code> до <code>target</code> и удаляет тупиковые вершины при возврате (backtracking).',
+        codeHtml: `def find_path(graph, cur, target, visited, path):
+    visited.add(cur)
+    path.append(cur)
+    if cur == target:
+        return <select class="code-select" id="t6-s1">
+          <option value="">-- возврат --</option>
+          <option value="w1">False</option>
+          <option value="ok">True</option>
+          <option value="w2">None</option>
+        </select>
+    for nxt in graph[cur]:
+        if nxt not in visited:
+            if <select class="code-select" id="t6-s2">
+              <option value="">-- рекурсия --</option>
+              <option value="ok">find_path(graph, nxt, target, visited, path)</option>
+              <option value="w1">find_path(graph, cur, target, visited, path)</option>
+              <option value="w2">dfs(graph, nxt, visited)</option>
+            </select>:
+                return True
+    <select class="code-select" id="t6-s3">
+      <option value="">-- откат из тупика --</option>
+      <option value="w1">path.clear()</option>
+      <option value="w2">visited.remove(cur)</option>
+      <option value="ok">path.pop()</option>
+    </select>
+    return False`,
+        correctText: 'True; find_path(graph, nxt, ...); path.pop()'
+      },
+      {
+        desc: 'Функция <code>has_cycle(graph, v, state)</code> проверяет <b>ориентированный граф</b> на наличие цикла, используя 3 состояния (<code>0</code> — не посещена, <code>1</code> — в стеке, <code>2</code> — обработана).',
+        codeHtml: `def has_cycle(graph, v, state):
+    state[v] = <select class="code-select" id="t6-s1">
+      <option value="">-- состояние при входе --</option>
+      <option value="w1">0</option>
+      <option value="ok">1</option>
+      <option value="w2">2</option>
+    </select>
+    for u in graph[v]:
+        if state[u] == <select class="code-select" id="t6-s2">
+          <option value="">-- признак цикла --</option>
+          <option value="w1">0</option>
+          <option value="ok">1</option>
+          <option value="w2">2</option>
+        </select>:
+            return True
+        if state[u] == 0 and has_cycle(graph, u, state):
+            return True
+    state[v] = <select class="code-select" id="t6-s3">
+      <option value="">-- состояние при выходе --</option>
+      <option value="w1">0</option>
+      <option value="w2">1</option>
+      <option value="ok">2</option>
+    </select>
+    return False`,
+        correctText: 'state[v]=1; state[u]==1; state[v]=2'
+      }
+    ];
+
+    const sc = scenarios[randInt(0, scenarios.length - 1)];
+    return {
+      id: 6,
+      title: 'Задание 6. Реализация алгоритма DFS на языке Python',
+      points: 2,
+      html: `<p>${sc.desc} Восстановите три пропущенных фрагмента кода:</p>
+             <pre class="code-box">${sc.codeHtml}</pre>`,
+      type: 'select3',
+      correct: sc.correctText,
+      check: () => {
+        const v1 = document.getElementById('t6-s1').value;
+        const v2 = document.getElementById('t6-s2').value;
+        const v3 = document.getElementById('t6-s3').value;
+        const okCount = [v1, v2, v3].filter(x => x === 'ok').length;
+        if (okCount === 3) return 2;
+        if (okCount === 2) return 1;
+        return 0;
+      }
+    };
+  }
+
+  function startExam() {
+    studentName = document.getElementById('inp-name').value.trim();
+    studentClass = document.getElementById('inp-class').value.trim();
+
+    if (!studentName || !studentClass) {
+      alert('Укажите фамилию, имя и класс перед началом работы.');
+      return;
+    }
+
+    variantCode = 'V-' + randInt(1000, 9999);
+    tasksData = [
+      buildTask1(),
+      buildTask2(),
+      buildTask3(),
+      buildTask4(),
+      buildTask5(),
+      buildTask6()
+    ];
+
+    const container = document.getElementById('tasks-container');
+    container.innerHTML = tasksData.map(t => {
+      let inputBlock = '';
+      if (t.type === 'number' || t.type === 'text') {
+        inputBlock = `
+          <div class="answer-row">
+            <label for="ans-${t.id}">Ваш ответ:</label>
+            <input type="text" id="ans-${t.id}" placeholder="${t.placeholder}" autocomplete="off">
+            <div class="hint-format">${t.hint}</div>
+          </div>`;
+      }
+      return `
+        <div class="task-card">
+          <div class="task-head">
+            <span class="task-title">${t.title}</span>
+            <span class="pts-badge">${t.points} балла</span>
+          </div>
+          ${t.html}
+          ${inputBlock}
+        </div>`;
+    }).join('');
+
+    document.getElementById('hdr-student').textContent = `${studentName} (${studentClass})`;
+    document.getElementById('hdr-variant').textContent = variantCode;
+
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('exam-screen').style.display = 'block';
+
+    examActive = true;
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    }
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      const timerEl = document.getElementById('hdr-timer');
+      timerEl.textContent = `${m}:${s}`;
+      if (timeLeft <= 180) timerEl.classList.add('timer-low');
+      if (timeLeft <= 0) {
+        finishExam('Время выполнения СОР истекло');
+      }
+    }, 1000);
+  }
+
+  function confirmSubmit() {
+    if (confirm('Вы уверены, что хотите завершить СОР и отправить ответы учителю?')) {
+      finishExam('Штатная сдача учеником');
+    }
+  }
+
+  function finishExam(finishReason) {
+    if (!examActive) return;
+    examActive = false;
+    clearInterval(timerInterval);
+    document.getElementById('violation-modal').style.display = 'none';
+
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+
+    let totalScore = 0;
+    const maxScore = 12;
+    const tbody = document.querySelector('#res-table tbody');
+    tbody.innerHTML = '';
+    const detailTokens = [];
+
+    tasksData.forEach(t => {
+      let userAns = '';
+      let pts = 0;
+      if (t.type === 'select3') {
+        const s1 = document.getElementById('t6-s1');
+        const s2 = document.getElementById('t6-s2');
+        const s3 = document.getElementById('t6-s3');
+        userAns = [s1, s2, s3].map(el => el.options[el.selectedIndex].text).join(' | ');
+        pts = t.check();
+      } else {
+        userAns = document.getElementById(`ans-${t.id}`).value;
+        pts = t.check(userAns);
+      }
+
+      totalScore += pts;
+      detailTokens.push(`З${t.id}:${pts}/${t.points}(${userAns.trim() || 'пусто'})`);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${t.title}</td>
+        <td><code>${escapeHtml(userAns.trim() || '—')}</code></td>
+        <td><b>${pts} / ${t.points}</b></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const percent = Math.round((totalScore / maxScore) * 100);
+    const statusSummary = `${variantCode} | Нарушений: ${violations}/${MAX_VIOLATIONS}`;
+    const fullDetails = `${finishReason} | ${detailTokens.join('; ')}`;
+
+    document.getElementById('exam-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+
+    document.getElementById('res-meta').textContent =
+      `Ученик: ${studentName} (${studentClass}) • Вариант: ${variantCode} • Нарушений режима: ${violations}`;
+    document.getElementById('res-score').textContent =
+      `Результат: ${totalScore} из ${maxScore} баллов (${percent}%)`;
+
+    receiptText =
+      `СОР: Алгоритмы на графах и деревьях (11 класс)\n` +
+      `Ученик: ${studentName}\n` +
+      `Класс: ${studentClass}\n` +
+      `Вариант: ${variantCode}\n` +
+      `Дата: ${new Date().toLocaleString('ru-RU')}\n` +
+      `Статус сдачи: ${finishReason}\n` +
+      `Нарушений режима: ${violations}\n` +
+      `Итоговый балл: ${totalScore} из ${maxScore} (${percent}%)\n` +
+      `Детализация: ${detailTokens.join('; ')}\n`;
+
+    const statusEl = document.getElementById('res-status');
+    statusEl.style.background = '#eff6ff';
+    statusEl.style.color = '#1e3a8a';
+    statusEl.textContent = '⏳ Отправка результатов в журнал на Google Диск учителя...';
+
+    const payload = {
+      studentName: studentName,
+      studentClass: studentClass,
+      practiceStatus: statusSummary,
+      score: totalScore,
+      maxScore: maxScore,
+      details: fullDetails
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      statusEl.style.background = '#ecfdf5';
+      statusEl.style.color = '#065f46';
+      statusEl.textContent = '✅ Результаты успешно записаны в таблицу учителя на Google Диске.';
+    })
+    .catch(() => {
+      statusEl.style.background = '#fef2f2';
+      statusEl.style.color = '#991b1b';
+      statusEl.textContent = '❌ Ошибка сети. Нажмите «Скачать квитанцию (.txt)» и сдайте файл учителю.';
+    });
+  }
+
+  function downloadReceipt() {
+    const blob = new Blob([receiptText], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `СОР_Графы_${studentName}_${variantCode}.txt`;
+    a.click();
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '>');
+  }
+</script>
+</body>
+</html>
